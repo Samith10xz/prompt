@@ -1,5 +1,6 @@
 // Graphix Prompt Studio backend (v1.5). Plain Node, no dependencies.
 //   POST /api/refine    { prompt, provider?, reference?, researchUrl?, researchText? } -> { text, provider }
+//   POST /api/write     { prompt, images?: [dataURL] } -> { text, provider }   (Realistic Studio, v1.6)
 //   GET  /api/research?url=...                                                         -> { research: { title, description, text } }
 //   GET  /api/health                                                                   -> { ok, providers }
 // Keys come only from environment variables and are never sent to the browser.
@@ -37,10 +38,10 @@ function send(res, status, data, origin) {
   res.writeHead(status, h); res.end(status === 204 ? undefined : JSON.stringify(data));
 }
 
-function readJson(req) {
+function readJson(req, max = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0; const parts = [];
-    req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(new Error('too_large')); req.destroy(); } else parts.push(c); });
+    req.on('data', (c) => { size += c.length; if (size > max) { reject(new Error('too_large')); req.destroy(); } else parts.push(c); });
     req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(parts).toString('utf8') || '{}')); } catch { reject(new Error('bad_json')); } });
     req.on('error', reject);
   });
@@ -87,6 +88,56 @@ async function refine(body) {
     if (!p[name]) continue;
     try { return { text: name === 'claude' ? await callClaude(user) : await callGemini(user), provider: name }; }
     catch (e) { last = e.message; console.error('refine', name, e.message); }
+  }
+  throw Object.assign(new Error(last), { status: 502 });
+}
+
+// ---------- write (v1.6): run the Realistic Studio's own instructions as-is ----------
+// The page sends its full instructions in `prompt`, plus up to 2 images (data URLs)
+// such as a clothing photo. No refine system prompt is added here.
+const IMG_RE = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/;
+function images(list) {
+  return (Array.isArray(list) ? list : []).slice(0, 2).map((u) => {
+    const m = IMG_RE.exec(String(u || ''));
+    if (!m || m[2].length * 0.75 > 5 * 1024 * 1024) throw Object.assign(new Error('bad_image'), { status: 400 });
+    return { mime: m[1], data: m[2] };
+  });
+}
+async function writeClaude(prompt, imgs) {
+  const content = [...imgs.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })), { type: 'text', text: prompt }];
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', signal: AbortSignal.timeout(90000),
+    headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 2000, messages: [{ role: 'user', content }] }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('claude_' + r.status);
+  const text = (d.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+  if (!text) throw new Error('claude_empty');
+  return text;
+}
+async function writeGemini(prompt, imgs) {
+  const parts = [...imgs.map((i) => ({ inline_data: { mime_type: i.mime, data: i.data } })), { text: prompt }];
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+    method: 'POST', signal: AbortSignal.timeout(90000),
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+    body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.8 } }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('gemini_' + r.status);
+  const text = (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+  if (!text) throw new Error('gemini_empty');
+  return text;
+}
+async function write(body) {
+  const prompt = clip(body.prompt, 24000).trim();
+  if (!prompt) throw Object.assign(new Error('prompt_required'), { status: 400 });
+  const imgs = images(body.images);
+  const p = providers(); let last = 'no_provider_configured';
+  for (const name of ['claude', 'gemini']) {
+    if (!p[name]) continue;
+    try { return { text: name === 'claude' ? await writeClaude(prompt, imgs) : await writeGemini(prompt, imgs), provider: name }; }
+    catch (e) { last = e.message; console.error('write', name, e.message); }
   }
   throw Object.assign(new Error(last), { status: 502 });
 }
@@ -144,6 +195,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/health') return send(res, 200, { ok: true, providers: providers() }, origin);
     if (limited(ip)) return send(res, 429, { error: 'too_many_requests' }, origin);
     if (url.pathname === '/api/refine' && req.method === 'POST') return send(res, 200, await refine(await readJson(req)), origin);
+    if (url.pathname === '/api/write' && req.method === 'POST') return send(res, 200, await write(await readJson(req, 12 * 1024 * 1024)), origin);
     if (url.pathname === '/api/research' && req.method === 'GET') return send(res, 200, { research: await research(url.searchParams.get('url')) }, origin);
     return send(res, 404, { error: 'not_found' }, origin);
   } catch (e) {

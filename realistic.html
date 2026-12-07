@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Realistic Studio — Prompts That Look Like Real Phone Photos | Graphix Prompt Studio</title>
+<meta name="description" content="Realistic Studio: turn any idea, camera angle and lens into an image or video prompt that looks like a real, unedited phone photo — UGC packs, world-famous scenes, clothing upload and any aspect ratio.">
+<link rel="canonical" href="https://prompt.graphixdesign.agency/realistic.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Realistic Studio — Graphix Prompt Studio">
+<meta property="og:description" content="Prompts that look like real phone photos: any angle, any lens, UGC realism built in.">
+<meta property="og:url" content="https://prompt.graphixdesign.agency/realistic.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Realistic Studio — Graphix Prompt Studio">
+<meta name="twitter:description" content="Prompts that look like real phone photos: any angle, any lens, UGC realism built in.">
+<link rel="stylesheet" href="style.css?v=1.6.0">
+<link rel="stylesheet" href="realistic.css?v=1.6.0">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a href="index.html" style="text-decoration:none;color:inherit"><span class="reel" aria-hidden="true">▣</span> Graphix <span class="accent">Prompt Studio</span></a></div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu"><span class="menu-icon" aria-hidden="true"></span><span class="menu-btn-text">Menu</span></button>
+  <nav class="topnav site-nav" id="mainNav" aria-label="Main navigation">
+    <a href="index.html">Builder</a><a href="realistic.html" class="active" aria-current="page">Realistic Studio</a><a href="video-prompts.html">Video Prompts</a><a href="image-prompts.html">Image Prompts</a><a href="news.html">News</a><a href="member.html">Member Area</a>
+  </nav>
+</header>
+<main class="rs">
+  <div class="rs-hero">
+    <canvas id="fishCanvas" class="fish-bg" role="img" aria-label="Two koi swimming in the background. Move the mouse to lead them, or tap the water to feed them."></canvas>
+    <p class="kicker">(R) — Realistic Studio</p>
+    <h1>Prompts that look <em>shot</em>, not generated.</h1>
+    <p class="lead">Type any idea with any camera angle and lens, and get a prompt in the proven realism order: person, clothes, place, camera, one real light, a live moment, then the fixed realism block. Or build it step by step from UGC packs and world-famous scenes.</p>
+  </div>
+<section class="free"><div class="box">
+  <h2>Type anything, get a realistic prompt</h2>
+  <p>Describe your idea in your own words. Any camera angle, lens, place, product or mood is allowed. The AI keeps everything you write and only adds what is missing, in the house realism style.</p>
+  <div class="ex" id="exs"></div>
+  <div class="f">
+    <label class="full">Your idea<textarea class="big" id="idea" placeholder="e.g. delivery rider handing a Parcel.LK box to an auntie at her gate in Kandy, rainy evening"></textarea></label>
+    <div class="full pick"><div class="ph">Camera angle / shot <span>tap one, or type your own</span></div><div class="tiles" id="tAngle"></div><input id="fAngle" list="angles" placeholder="Or type any angle, e.g. from inside a tuk-tuk looking out"></div>
+    <div class="full pick"><div class="ph">Lens or camera <span>tap one, or type your own</span></div><div class="tiles" id="tLens"></div><input id="fLens" list="lenses" placeholder="Or type any lens or camera"></div>
+    <label>Light (optional)<input id="fLight" placeholder="e.g. streetlight and wet road reflections"></label>
+    <label>Mood (optional)<input id="fMood" placeholder="e.g. warm, funny, relieved"></label>
+    <label>Output<select id="fOut"><option value="image">Image</option><option value="video">Video (5–8 s)</option></select></label>
+    <div class="full"><div class="ph">Image ratio</div><div class="chips" id="ratiosF" style="margin-top:6px"></div></div>
+    <div class="full up"><label class="upb">Upload a clothing photo (optional)<input type="file" id="clothF" accept="image/*" hidden></label><img id="clothFImg" alt="" hidden><span class="hint" id="clothFMsg">AI reads the garment and dresses the person in it.</span><button type="button" class="chip" id="clothFX" hidden>Remove</button></div>
+    <label>Shot style<select id="fStyle"><option value="ugc">Real phone UGC</option><option value="pro">Real camera, ad / editorial</option><option value="any">Let the AI choose</option></select></label>
+  </div>
+  <datalist id="angles"><option>eye level</option><option>low angle from knee height</option><option>worm's-eye from the ground</option><option>high angle from above</option><option>top-down bird's-eye</option><option>drone shot from 30 m</option><option>Dutch angle tilted 20 degrees</option><option>over-the-shoulder</option><option>POV first-person</option><option>through a window from outside</option><option>mirror selfie</option><option>arm's-length front-camera selfie</option><option>CCTV-style corner view</option><option>extreme close-up of the hands</option><option>wide establishing shot</option></datalist>
+  <datalist id="lenses"><option>iPhone 1x main camera</option><option>iPhone 0.5x ultra-wide</option><option>iPhone 2x</option><option>iPhone 5x telephoto</option><option>iPhone front camera</option><option>iPhone macro mode</option><option>35mm full-frame</option><option>85mm f/1.8</option><option>200mm telephoto</option><option>DJI drone camera</option><option>GoPro action camera</option><option>disposable film camera with flash</option></datalist>
+  <div class="acts" style="margin-top:14px"><button class="go" id="goAI" type="button">Make it realistic</button><span class="hint" id="aiState" role="status"></span></div>
+  <div class="ai" id="aiOut" hidden>
+    <h2 style="font-size:18px;color:#fff">Realistic prompt</h2>
+    <div class="set" id="aiSet"></div>
+    <div class="ptxt" id="aiTxt"></div>
+    <div class="els" id="aiEls"></div>
+    <div class="note2" id="aiNote"></div>
+    <div class="acts"><button class="rbtn p" id="aiCopy" type="button">Copy prompt</button><button class="rbtn" id="aiAgain" type="button">Another version</button><span class="msg" id="aiMsg" role="status"></span></div>
+  </div>
+</div></section>
+<div class="sep"><h2>Or build it step by step</h2><p>Pick a pack and preset, then edit any field.</p></div>
+<div class="app">
+<div>
+  <section class="box"><h2>1. Pack</h2><p>Each pack adds the one detail that sells the realism.</p><div class="chips" id="packs"></div><div class="hint" id="packHint"></div></section>
+
+  <section class="box"><h2>2. Scene preset</h2><p>Fills the place, framing, light and moment. You can edit them after.</p><div class="chips" id="scenes"></div></section>
+
+  <section class="box"><h2>3. Person</h2><p>Change only this to make a new character.</p>
+  <div class="f">
+    <label>Age<input id="age" type="number" min="18" max="80" value="25"></label>
+    <label>Gender<select id="gender"><option value="woman">Woman</option><option value="man">Man</option></select></label>
+    <label>Nationality / heritage<input id="nat" value="" placeholder="e.g. Brazilian, Korean, Nigerian-British"></label>
+    <label>Skin tone<select id="skin"><option>light-brown</option><option selected>medium-brown</option><option>tan</option><option>warm brown</option><option>deep-brown</option><option>light golden</option><option>fair</option><option>olive</option></select></label>
+    <label class="full">Hair<input id="hair" value="long dark brown hair in a loose low bun with loose strands at the temples"></label>
+    <label>Eyes<input id="eyes" value="dark brown"></label>
+    <label>One real mark<input id="mark" value="a small mole above her lip"></label>
+    <label class="full">Makeup<select id="makeup"><option>no makeup</option><option>bare lips, no makeup</option><option selected>light makeup: brushed brows, a little mascara, nude lip</option><option>believable evening makeup: mascara, a little bronzer, nude gloss</option></select></label>
+  </div></section>
+
+  <section class="box" id="detBox"><h2 id="detTitle">4. Realism detail</h2><p id="detSub"></p><div class="chips" id="dets"></div></section>
+
+  <section class="box"><h2>5. Clothes, place and moment</h2>
+  <div class="f">
+    <label class="full">Clothes (plain, no logos)<input id="wear" value="a plain white cotton top and small gold hoop earrings"></label>
+    <div class="full up"><label class="upb">Upload a clothing photo<input type="file" id="clothB" accept="image/*" hidden></label><img id="clothBImg" alt="" hidden><span class="hint" id="clothBMsg">AI describes the garment into the Clothes field. Attach the same photo as a reference when you generate.</span><button type="button" class="chip" id="clothBX" hidden>Remove</button></div>
+    <label class="full">Place and background<textarea id="place"></textarea></label>
+    <label class="full">Light (one real source, its direction, what it does)<textarea id="light"></textarea></label>
+    <label class="full">Moment and expression<input id="expr"></label>
+  </div></section>
+
+  <section class="box"><h2>6. Camera</h2><p>Selfie = front camera at arm's length. Photographer = someone 1–2 m away at eye level.</p>
+  <div class="chips" id="shots"></div>
+  <div class="f" style="margin-top:12px"><label class="full">Framing<select id="frame"></select></label></div>
+  <div class="ph" style="margin-top:14px">Image ratio</div><div class="chips" id="ratiosB" style="margin-top:6px"></div></section>
+</div>
+
+<aside class="out">
+  <div class="panel" id="refPanel" hidden>
+    <h2>Step 1 · Reference photo</h2>
+    <div class="set" id="refSet"></div>
+    <div class="ptxt" id="refTxt"></div>
+    <div class="acts"><button class="rbtn" id="copyRef">Copy reference prompt</button></div>
+  </div>
+  <div class="panel" id="mainPanel" style="margin-top:0">
+    <h2 id="mainTitle">Your prompt</h2>
+    <div class="set" id="mainSet"></div>
+    <div class="ptxt" id="txt"></div>
+    <div class="acts"><button class="rbtn p" id="copy">Copy prompt</button><button class="rbtn" id="shuffle">Random scene</button><span class="msg" id="msg" role="status"></span></div>
+  </div>
+  <p class="hint">Built from the Graphix UGC realism standard. Orange text shows the fixed realism block, which is the same in every prompt.</p>
+</aside>
+</div>
+</main>
+<div class="rs-bar"><button class="rbtn p" id="copy2" type="button">Copy prompt</button></div>
+<footer class="footer">
+  <nav class="site-nav footer-nav" style="justify-content:center" aria-label="Footer navigation"><a href="index.html">Builder</a><a href="realistic.html">Realistic Studio</a><a href="about.html">About Us</a><a href="video-prompts.html">Video Prompts</a><a href="image-prompts.html">Image Prompts</a><a href="news.html">News</a><a href="member.html">Member Area</a><a href="contact.html">Contact</a><a href="index.html#library">Library</a><a href="index.html#history">History</a><a href="https://graphixdesign.agency/" target="_blank" rel="noopener">graphixdesign.agency ↗</a></nav>
+  <p><strong>graphix®</strong> — Graphix Prompt Studio · prompt.graphixdesign.agency</p>
+  <p class="hint">Built for Graphix Design Agency, Colombo. Black · cream · hot orange. · <a href="https://graphixdesign.agency/" target="_blank" rel="noopener">graphixdesign.agency</a> · <a href="mailto:hello@graphixdesign.agency">hello@graphixdesign.agency</a></p>
+</footer>
+<script src="config.js?v=1.6.0"></script>
+<script src="nav.js?v=1.6.0"></script>
+<script src="fish.js?v=1.6.0"></script>
+<script src="realistic.js?v=1.6.0"></script>
+</body>
+</html>

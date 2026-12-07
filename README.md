@@ -27,6 +27,15 @@ Describe the job in one sentence. Direct it with clicks. Get a prompt built to s
 No server, database or API key is needed. Saved prompts and history live in the
 browser's `localStorage`, so nothing leaves the user's device.
 
+## What's new in v1.6 (2026-12-07) — Realistic Studio
+
+New page **`realistic.html`** (top nav: *Realistic Studio*) for prompts that look like real, unedited phone photos — built from the PromptWise / AI Video Bootcamp realism guides (influencer, realism, gym sweat, just woke up, freckles, snow day, same face).
+
+1. **Type anything, get a realistic prompt** — write any idea and pick (or type) any camera angle and lens from picture tiles (15 angles: eye level, low, worm's-eye, high, top-down, drone, Dutch, over-the-shoulder, POV, through a window, mirror selfie, front selfie, CCTV, close-up hands, wide; 12 lenses: iPhone 0.5x/1x/2x/5x, front camera, macro, 35mm, 85mm, 200mm, drone, GoPro, disposable + flash). Plus light, mood, image or video, shot style, **image ratio** (1:1 to 21:9) and an optional **clothing photo** that the AI reads and dresses the person in. The AI keeps every detail you typed and only fills the gaps, in the house order, and returns the prompt, the model and ratio to use, and a six-element check.
+2. **Step-by-step builder** — packs (Everyday UGC, Sweat & fitness, Just woke up, Skin & freckles, Cold & mist, Same face), 36 world-famous scene presets plus **+ Custom scene**, person fields (any heritage), realism-detail chips, clothes (with photo upload), photographer or selfie framing, ratio. Works with no AI at all. Same face mode writes a reference-photo prompt and a scene prompt.
+3. **AI connection** — reuses the Builder's Connect AI: backend first (`POST /api/write`, new), then the visitor's own Gemini or OpenAI key. Without either, the AI box says so and the builder still works.
+4. Nav: *Realistic Studio* added to the top and footer nav on every page; all assets bumped to `?v=1.6.0`.
+
 ## What's new in v1.5 (2026-11-23) — interactive koi, phone Builder, backend
 
 1. **Interactive koi replace the background fish** — two koi (one cream with orange patches, one orange) swim in every page's hero, drawn each frame from a flexible spine so they bend and swish. Move the mouse over the hero and the big koi follows; click or tap the water and a food pellet drops with a ripple and both race to eat it. Left alone they wander slowly — on phones below the hero text, so they never cover the headline or buttons. Drifting motes move aside as they pass. The canvas never takes clicks, so buttons and scrolling work as normal; it pauses when off screen or in a background tab, and draws one still frame with reduced motion.
@@ -78,6 +87,7 @@ Also fixed the same cause on the other pages: on every content page the fish can
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole app page (Builder) |
+| `realistic.html` / `realistic.css` / `realistic.js` | Realistic Studio (v1.6): any-angle realistic prompts, UGC packs, scenes, clothing upload, ratios |
 | `style.css` | Black / cream / hot-orange styling |
 | `app.js` | Templates, generation, Library & History, Connect AI, backend-first refine |
 | `config.js` | One place to set the backend URL (`window.GPS_BACKEND_URL`, empty = no backend) |

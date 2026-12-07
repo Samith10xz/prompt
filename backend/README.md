@@ -8,6 +8,7 @@ A small Node.js server (Node 20+, no dependencies) that lets the Studio refine p
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | | `{ ok, providers: { gemini, claude } }` (true when that key is set) |
 | `POST` | `/api/refine` | `{ prompt, provider?, reference?, researchUrl?, researchText? }` | `{ text, provider }` |
+| `POST` | `/api/write` | `{ prompt, images?: [dataURL, max 2, 5 MB each] }` | `{ text, provider }` — runs the Realistic Studio page's own instructions (Claude first, then Gemini); images are read by the model, e.g. a clothing photo (v1.6) |
 | `GET` | `/api/research` | `?url=https://…` | `{ research: { url, title, description, text } }` |
 
 - **Refine** uses the provider the visitor picked (`claude`/`anthropic` → Claude first), otherwise Gemini first, and falls back to the other one if the first fails.
