@@ -11,3 +11,12 @@
 <FilesMatch "^\.env|\.md$">
   Require all denied
 </FilesMatch>
+
+# v1.6.1: PHP API on the site itself. /api/write -> api/write.php etc.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api/(write|refine|health)/?$ api/$1.php [L,QSA]
+</IfModule>
+<FilesMatch "^_lib\.php$">
+  Require all denied
+</FilesMatch>

@@ -6,4 +6,7 @@
    'http://localhost:3000' while testing. The same value can also be set
    from the Connect AI box on the Builder page (saved in localStorage).
    Never put an API key in this file. */
-window.GPS_BACKEND_URL = '';
+/* v1.6.1: on the live site the backend is the site itself — PHP endpoints in
+   api/ (write, refine, health). Keys live on the server in ~/.gps-secrets.php,
+   outside public_html and never in git. Elsewhere (local copies) stays empty. */
+window.GPS_BACKEND_URL = (location.hostname === 'prompt.graphixdesign.agency') ? location.origin : '';

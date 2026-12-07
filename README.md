@@ -27,6 +27,14 @@ Describe the job in one sentence. Direct it with clicks. Get a prompt built to s
 No server, database or API key is needed. Saved prompts and history live in the
 browser's `localStorage`, so nothing leaves the user's device.
 
+## What's new in v1.6.1 (2026-12-07) — AI switched on for everyone
+
+The site now has its own small PHP API in `api/`, so the AI works for every visitor without anyone pasting a key:
+- `POST /api/write` — Realistic Studio (prompt + up to 2 images, e.g. a clothing photo)
+- `POST /api/refine` — Builder Generate/Improve refine (same contract as the Node backend)
+- `GET /api/health` — which providers are configured
+Keys live only on the server in `/home/u379874453/.gps-secrets.php` (outside `public_html`, mode 600, never in git): `gemini_key`, `gemini_model` (default `gemini-3.6-flash`), `anthropic_key` (optional — Claude is tried first when set), `anthropic_model`, `allowed_origins`. Requests are accepted only from `https://prompt.graphixdesign.agency` and rate-limited to 30 per 10 minutes per IP. `config.js` points `GPS_BACKEND_URL` at the site itself only on the live host. To change or rotate a key, edit that file in hPanel File Manager (it is one level above `domains/`). `/api/research` is not in the PHP API yet, so the Member Area research box still asks members to paste title and description.
+
 ## What's new in v1.6 (2026-12-07) — Realistic Studio
 
 New page **`realistic.html`** (top nav: *Realistic Studio*) for prompts that look like real, unedited phone photos — built from the PromptWise / AI Video Bootcamp realism guides (influencer, realism, gym sweat, just woke up, freckles, snow day, same face).
